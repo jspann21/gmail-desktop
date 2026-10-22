@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.3.0] - 2026-10-22
+
+- Fixed Gmail profile photos picking up contact or account-chooser images. Photo discovery now uses only the signed-in account button, and previously cached photos are cleared once so they can be rediscovered safely.
+
 ## [1.2.1] - 2026-10-05
 
 - Restored normal Windows title-bar behavior: drag a maximized window down to restore it, double-click to maximize or restore, and use the system menu. Restoring from the notification area now preserves a maximized window.

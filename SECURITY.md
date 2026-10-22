@@ -9,7 +9,7 @@ Gmail Desktop is deliberately a small native shell around Microsoft's Evergreen 
 - The application stores no Google password, OAuth client secret, API token, or recovery code.
 - Persistent Google session cookies, site storage, and cached resources remain in that account's WebView2 user data folder. These are required to keep the account signed in and must be treated as sensitive.
 - Account labels, optional email addresses, colors, the selected account, and last Gmail URLs are encrypted with Windows DPAPI using `CurrentUser` scope in `%LOCALAPPDATA%\GmailDesktop\settings.dat`.
-- If the user enables a Gmail profile-photo icon, the host reads only the Google-hosted avatar URL from the signed-in Gmail page. The validated `googleusercontent.com` or `ggpht.com` URL is stored in the same DPAPI-encrypted settings file; colored initials remain the fallback.
+- If the user enables a Gmail profile-photo icon, the host reads only the Google-hosted avatar URL from the visible signed-in account button in Gmail's One Google Bar. Message content, account-chooser entries, and other header images are excluded. The validated `googleusercontent.com` or `ggpht.com` URL is stored in the same DPAPI-encrypted settings file; colored initials remain the fallback when the account photo cannot be identified unambiguously.
 
 
 

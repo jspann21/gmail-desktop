@@ -731,33 +731,37 @@ public sealed class WebViewSessionManager(Grid host, SettingsService settingsSer
                     return null;
                 };
 
-                const accountControls = [
-                    ...document.querySelectorAll('#gb a[href*="accounts.google.com"]'),
-                    ...document.querySelectorAll('#gb [data-ogsr-up]'),
-                    ...document.querySelectorAll('a[href*="/SignOutOptions"]'),
-                    ...document.querySelectorAll('a[href*="/AccountChooser"]'),
-                    ...document.querySelectorAll('a[href*="/ManageAccount"]')
-                ];
-                const candidates = new Set();
-                for (const control of accountControls) {
-                    candidates.add(control);
-                    for (const descendant of control.querySelectorAll('img, [data-src], [style*="background"]'))
-                        candidates.add(descendant);
-                }
+                const isVisible = element => element.getClientRects().length > 0 &&
+                    getComputedStyle(element).visibility === 'visible';
+                // Only the active-account button in the One Google Bar identifies
+                // the signed-in user. Links in messages, account-chooser entries,
+                // and other header images can all contain someone else's photo.
+                const accountControls = Array.from(document.querySelectorAll('#gb a[href]'))
+                    .filter(control => {
+                        if (!isVisible(control) ||
+                            control.closest('[role="main"], [role="dialog"], [role="menu"]'))
+                            return false;
+                        try {
+                            const url = new URL(control.href, document.baseURI);
+                            return url.protocol === 'https:' &&
+                                url.hostname === 'accounts.google.com' &&
+                                /^\/(?:b\/\d+\/)?SignOutOptions\/?$/.test(url.pathname);
+                        } catch {
+                            return false;
+                        }
+                    });
+                if (accountControls.length !== 1) return null;
 
-                // The One Google Bar changes its wrapper elements regularly. Its
-                // location is stable, so use its image-bearing elements as a
-                // constrained fallback without depending on localized labels.
-                for (const element of document.querySelectorAll(
-                    '#gb img, #gb [data-src], #gb [style*="background-image"]'))
-                    candidates.add(element);
-
+                const control = accountControls[0];
+                const candidates = [control, ...control.querySelectorAll(
+                    'img, [data-src], [data-lazy-src], [style*="background"]')];
+                const avatarUrls = new Set();
                 for (const candidate of candidates) {
+                    if (!isVisible(candidate)) continue;
                     const avatarUrl = sourceFrom(candidate);
-                    if (avatarUrl) return avatarUrl;
+                    if (avatarUrl) avatarUrls.add(avatarUrl);
                 }
-
-                return null;
+                return avatarUrls.size === 1 ? avatarUrls.values().next().value : null;
             })()
             """;
 

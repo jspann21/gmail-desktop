@@ -8,6 +8,8 @@ namespace GmailDesktop.Services;
 
 public sealed class SettingsService
 {
+    private const int CurrentGmailAvatarCacheVersion = 1;
+
     private static readonly byte[] SettingsEntropy =
         SHA256.HashData(Encoding.UTF8.GetBytes("GmailDesktop.Settings.v1"));
 
@@ -214,6 +216,11 @@ public sealed class SettingsService
         {
             if (account is null) continue;
 
+            // Earlier discovery could cache a contact photo from a message or
+            // account chooser. Rediscover those URLs from the active-account button.
+            if (settings.GmailAvatarCacheVersion < CurrentGmailAvatarCacheVersion)
+                account.GmailAvatarUrl = string.Empty;
+
             var originalId = account.Id;
             var normalizedId = Guid.TryParseExact(originalId, "N", out var id)
                 ? id.ToString("N")
@@ -238,6 +245,7 @@ public sealed class SettingsService
         }
 
         settings.Accounts = normalizedAccounts;
+        settings.GmailAvatarCacheVersion = CurrentGmailAvatarCacheVersion;
         settings.SelectedAccountId = selectedId;
         return settings;
     }
