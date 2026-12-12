@@ -2,7 +2,7 @@
 
 **Your Gmail accounts in one lightweight Windows app, without keeping a pile of tabs alive.**
 
-https://github.com/user-attachments/assets/9800b612-6c6f-438f-b1ba-bb94e58f88cd
+https://github.com/user-attachments/assets/7a124544-1988-44e5-b892-1310f9eb3d44
 
 Gmail Desktop is a small, native WPF shell around the normal Gmail website. Each account gets its own isolated, persistent WebView2 profile, while configurable memory modes control how many Gmail pages stay loaded.
 
